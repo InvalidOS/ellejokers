@@ -14,18 +14,15 @@ Mallatro.Resident = SMODS.Center:extend{
 		G.P_CENTER_POOLS[self.set] = {}
 	end,
 	set_card_type_badge = function(self, card, badges)
-		if card.ability.res_active then
+		--[[if card.ability.res_active then
 			local bar = create_badge("",
 				G.C.BLACK, G.C.WHITE,.8)
 			print(bar.nodes[1])
 			bar.nodes[1].nodes = nil
 			bar.nodes[1].config.card = card
-			bar.nodes[1].config.shader = {
-				shader = "mall_active"
-			}
+			bar.nodes[1].config.shader = "mall_active"
 			badges[#badges + 1] = bar
-		end
-
+		end]]
 		badges[#badges + 1] = create_badge(self.res_visitor and localize(type(self.res_visitor)=="string" and self.res_visitor or 'k_mall_visitor') or localize('k_mall_resident'),
 			not Mallatro.card_obscured(card) and self.res_colour or get_type_colour(card.config.center or card.config, card), G.C.WHITE,1.2)
 		badges[#badges + 1] = create_badge(localize('mall_res_set_'..self.res_set),
@@ -331,8 +328,71 @@ SMODS.Shader{
 	send_vars = function (element, card)
 		local active = element.config.card.ability.res_active
 		return {
-			progress = .5,--active.charges/active.max,
-			time = G.TIMERS.REAL
+			progress = active and (active.charges/active.max) or 0,
+			time = G.TIMERS.REAL,
+			charges = active and active.max or 0
 		}
 	end
 }
+
+local function create_charges_ui(card)
+	return UIBox{
+		definition = {
+			n = G.UIT.ROOT,
+			config = {
+				colour = G.C.L_BLACK,
+				shadow = true,
+				padding = .04,
+				r = true,
+				align = "cm",
+				emboss = .04
+			},
+			nodes = {{
+				n = G.UIT.C,
+				align = 'cm',
+				config = {
+					colour = G.C.BLACK,
+					minw = .2,
+					minh = G.CARD_H-.4,
+					r = true,
+					shader = "mall_active",
+					card = card,
+					padding = .1
+				}
+			}}
+		},
+		config = {
+			align = 'cl',
+			major = card,
+			parent = card,
+			offset = { x = -.1, y = -.05 }
+		}
+	}
+end
+
+SMODS.DrawStep {
+	key = 'mall_resident_active',
+	order = -40,
+	func = function(card, layer)
+		if card.children.mall_active_charges then
+			card.children.mall_active_charges:draw()
+		elseif G.mall_resident_area and card.area == G.mall_resident_area and card.ability.res_active then
+			card.children.mall_active_charges = create_charges_ui(card)
+		end
+		if card.children.mall_active_button then
+			card.children.mall_active_button:draw()
+		end
+	end
+}
+
+local highlight_ref = Card.highlight
+function Card.highlight(self, is_highlighted)
+	if is_highlighted and self.config.res_active and self.area == G.mall_resident_area then
+		--self.children.mall_active_button = create_charge_use_ui(self)
+	elseif self.children.mall_active_button then
+		self.children.mall_active_button:remove()
+		self.children.mall_active_button = nil
+	end
+
+	return highlight_ref(self, is_highlighted)
+end

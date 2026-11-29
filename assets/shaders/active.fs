@@ -1,4 +1,5 @@
 extern float progress;
+extern float charges;
 extern float time;
 extern vec4 uie_details;
 extern vec2 mall_active;
@@ -8,20 +9,27 @@ extern number uie_rot;
 vec3 getColour(int id) { // for once the shader is working
 	vec3 colours[3];
 	
-	colours[0] = vec3(55./255.,66./255.,68./255.);		// G.C.BLACK
-	colours[1] = vec3(75./255.,194./255.,146./255.);	// G.C.GREEN
-	colours[2] = vec3(253./255.,162./255.,0);			// G.C.ORANGE
+	colours[0] = vec3(55.,	66.,	68.)/255.;		// G.C.BLACK
+	colours[1] = vec3(75.,	194.,	146.)/255.;		// G.C.GREEN
+	colours[2] = vec3(253.,	162.,	0.)/255.;		// G.C.ORANGE
 	
 	return colours[id];
 }
 
+vec3 l_black = vec3(79.,99.,103.)/255.; // G.C.L_BLACK
+
 vec4 effect( vec4 colour, Image texture, vec2 texture_coords, vec2 screen_coords ) {
 	vec2 uv = (screen_coords - uie_details.xy) / uie_details.zw;
 	//return vec4(uv,0,1);
-	float offset = sin((time*2+uv.y+uv.x*.1)*3.1415926535)*.01;
-	if (mall_active.x < 0.00001) {uv.x += 0.00001;}
-	if (uie_scale < 0.00001) {uv.x += 0.00001;}
-	if (uie_rot < 0.00001) {uv.x += 0.00001;}
+	float offset = mod(progress,1.)==0.?0:sin((time*-2+uv.x+uv.y*.15)*3.1415926535)*.01; // pi :)
+	if (mall_active.x < 0.00001) {uv.y += 0.00001;}
+	if (uie_scale < 0.00001) {uv.y += 0.00001;}
+	if (uie_rot < 0.00001) {uv.y += 0.00001;}
 
-	return vec4(getColour(progress > uv.x+offset ? int(ceil(progress)) : int(floor(progress))),1.);
+	vec4 c = vec4(getColour(1-mod(progress,1.) < uv.y+offset ? int(ceil(progress)) : int(floor(progress))),1.);
+	bool bar = abs(mod(uv.y+.5/charges,1./charges)*charges-.5)<.01*charges;
+	bar = bar && abs(uv.x-.5)<.3;
+	bar = bar && abs(uv.y-.5)<.49;
+	c = bar ? vec4(l_black,c.a) : c;
+	return c;
 }
