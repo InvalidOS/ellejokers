@@ -396,3 +396,33 @@ function Card.highlight(self, is_highlighted)
 
 	return highlight_ref(self, is_highlighted)
 end
+
+function Mallatro.max_charges(card) -- hookable :)
+	return card.ability.res_active.max
+end
+
+function Mallatro.ease_charges(card,mod, instant)
+	G.E_MANAGER:add_event(Event({
+		trigger = 'immediate',
+		func = function()
+
+			local target = card.ability.res_active.charges + (mod or 1)
+			local amt = math.max(math.min(target,Mallatro.max_charges(card)),0)
+
+			if amt ~= card.ability.res_active.charges then
+				G.E_MANAGER:add_event(Event({
+					trigger = 'ease',
+					blockable = false,
+					ref_table = card.ability.res_active,
+					ref_value = 'charges',
+					ease_to = amt,
+					delay = instant and 0 or 0.2,
+					timer = "REAL",
+					ease = "quad"
+				}))
+				card:juice_up()
+				play_sound(mod<0 and 'mall_charge_down' or amt%card.ability.res_active.max==0 and 'mall_charge_full' or 'mall_charge_small')
+			end
+		return true end
+	}))
+end

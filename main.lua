@@ -25,6 +25,7 @@ SMODS.Atlas{
 }
 
 for _, v in ipairs{ -- Lib
+	"sounds",
 	"resident",
 	--"overlay_shop"
 } do
