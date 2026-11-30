@@ -30,6 +30,7 @@ for _, v in ipairs{ -- Residents
 	"chloe",
 	"furry",
 	"cheshire",
+	"sophie",
 	"41",
 } do
 	assert(SMODS.load_file("content/residents/"..v..".lua"))()
@@ -60,7 +61,7 @@ Mallatro.data.calculate = function(self,context)
 	if context.after then
 		for _, card in ipairs(G.mall_resident_area.cards) do
 			if card.ability.res_active then
-				Mallatro.ease_charges(card)
+				Mallatro.ease_charges(card,card.ability.res_active.gain)
 			end
 		end
 	end

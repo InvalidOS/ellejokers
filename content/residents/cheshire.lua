@@ -8,12 +8,11 @@ Mallatro.Resident{
 		return {vars={SMODS.signed(card.ability.extra.discards)}}
 	end,
 	res_can_active = function(self,card)
-		return #G.hand.highlighted > 0 and #G.hand.highlighted <= card.ability.res_active.charges
+		return #G.hand.highlighted > 0
 	end,
 	res_active = function(self, card)
 		local targets = G.hand.highlighted
 		SMODS.destroy_cards(targets)
-		Mallatro.ease_charges(card,-#targets,nil,true)
 		card:juice_up()
 		play_sound('slice1')
 		SMODS.draw_cards(#targets)
@@ -25,5 +24,8 @@ Mallatro.Resident{
 	remove_from_deck = function(self, card, from_debuff)
 		G.GAME.round_resets.discards = G.GAME.round_resets.discards - card.ability.extra.discards
 		ease_discard(-card.ability.extra.discards)
+	end,
+	update = function(self,card,dt)
+		if G.hand then card.ability.res_active.cost = #G.hand.highlighted end
 	end
 }

@@ -44,6 +44,7 @@ Mallatro.Resident = SMODS.Center:extend{
 		if card.ability.res_active then
 			card.ability.res_active.charges = card.ability.res_active.charges or card.ability.res_active.max
 			card.ability.res_active.cost = card.ability.res_active.cost or card.ability.res_active.max
+			card.ability.res_active.gain = card.ability.res_active.gain
 		end
 	end,
 	res_active = function(self,card) end
@@ -443,6 +444,7 @@ function Mallatro.max_charges(card) -- hookable :)
 end
 
 function Mallatro.ease_charges(card,mod,instant,silent)
+	if mod == 0 then return end
 	G.E_MANAGER:add_event(Event({
 		trigger = 'immediate',
 		func = function()
@@ -451,6 +453,7 @@ function Mallatro.ease_charges(card,mod,instant,silent)
 			local amt = math.max(math.min(target,math.max(Mallatro.max_charges(card),card.ability.res_active.charges)),0)
 			mod = amt-card.ability.res_active.charges
 			if amt ~= card.ability.res_active.charges then
+				Mallatro.block_active = true
 				G.E_MANAGER:add_event(Event({
 					trigger = 'ease',
 					blockable = false,
@@ -461,6 +464,9 @@ function Mallatro.ease_charges(card,mod,instant,silent)
 					timer = "REAL",
 					ease = "inoutquad"
 				}))
+				G.E_MANAGER:add_event(Event({func = function()
+					Mallatro.block_active = false
+				return true end}))
 				if not silent then
 					card:juice_up()
 					-- this is such a mess i'm sorry to whoever sees this TwT
@@ -482,7 +488,7 @@ end
 
 function G.FUNCS.mall_can_use_active(e)
 	local card = e.config.card
-	if card.config.center:res_can_active(card) and card.ability.res_active.charges >= card.ability.res_active.cost then
+	if not Mallatro.block_active and card.config.center:res_can_active(card) and card.ability.res_active.charges >= card.ability.res_active.cost then
 		e.config.colour = G.C.GREEN
 		e.config.button = 'mall_use_active'
 	else

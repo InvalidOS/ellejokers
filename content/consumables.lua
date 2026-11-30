@@ -57,7 +57,7 @@ SMODS.Consumable{
 						ease_to = v.ability.res_active.max + card.ability.extra.charges,
 						delay = 0.4,
 						timer = "REAL",
-						ease = "inoutquad"
+						ease = "quad"
 					}))
 				end
 
