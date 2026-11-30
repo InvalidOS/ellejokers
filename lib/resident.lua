@@ -463,7 +463,8 @@ function Mallatro.ease_charges(card,mod,instant,silent)
 				}))
 				if not silent then
 					card:juice_up()
-					play_sound(mod<0 and 'mall_charge_down' or amt%card.ability.res_active.max==0 and 'mall_charge_full' or 'mall_charge_small')
+					-- this is such a mess i'm sorry to whoever sees this TwT
+					play_sound(mod<0 and 'mall_charge_down' or (amt%(card.ability.res_active.cost==0 and card.ability.res_active.max or card.ability.res_active.cost)==0 or amt==Mallatro.max_charges(card)) and 'mall_charge_full' or 'mall_charge_small')
 				end
 			end
 		return true end

@@ -4,6 +4,7 @@ for _, v in ipairs({
 	"charge_full",
 	"charge_down",
 	"charge_max",
+	"charge_up",
 }) do
 	SMODS.Sound{key=v, path=v..".ogg"}
 end

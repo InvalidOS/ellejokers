@@ -66,6 +66,7 @@ SMODS.Consumable{
 				G.GAME.mall_overcharged_minus = G.GAME.mall_overcharged_minus + 1
 
 				card:juice_up(0.3, 0.5)
+				play_sound('mall_charge_up')
 				return true
 			end
 		}))
