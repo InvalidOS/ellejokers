@@ -415,9 +415,6 @@ SMODS.DrawStep {
 			card.children.mall_active_charges:draw()
 		elseif card.area and (card.area == G.mall_resident_area or card.area == SMODS.RunSelect.Internals.preview_area) and card.ability.res_active and card.ability.res_active.max > 0 then
 			card.children.mall_active_charges = create_charges_ui(card)
-			if card.area == G.mall_resident_area then
-				card.children.mall_active_button = create_charge_use_ui(card)
-			end
 		end
 		if card.children.mall_active_button then
 			card.children.mall_active_button:draw()
@@ -427,7 +424,14 @@ SMODS.DrawStep {
 
 local highlight_ref = Card.highlight
 function Card.highlight(self, is_highlighted)
-	return self.area ~= G.mall_resident_area and highlight_ref(self, is_highlighted)
+	if is_highlighted and self.ability.res_active and self.area == G.mall_resident_area then
+		self.children.mall_active_button = create_charge_use_ui(self)
+	elseif self.children.mall_active_button then
+		self.children.mall_active_button:remove()
+		self.children.mall_active_button = nil
+	end
+
+	return highlight_ref(self, is_highlighted)
 end
 
 function Mallatro.max_charges(card) -- hookable :)
