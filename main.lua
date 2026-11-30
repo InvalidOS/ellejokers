@@ -18,14 +18,8 @@ Mallatro = {
 	end
 }
 
-SMODS.Atlas{
-	key="residents",
-	path="residents.png",
-	px=71, py=95
-}
-
 for _, v in ipairs{ -- Lib
-	"sounds",
+	"assets",
 	"resident",
 	--"overlay_shop"
 } do
@@ -35,10 +29,17 @@ end
 for _, v in ipairs{ -- Residents
 	"chloe",
 	"furry",
+	"cheshire",
 	"41",
-	"cheshire"
 } do
-	assert(SMODS.load_file("residents/"..v..".lua"))()
+	assert(SMODS.load_file("content/residents/"..v..".lua"))()
+end
+
+for _, v in ipairs{ -- Other content
+	"consumables",
+	"jokers",
+} do
+	assert(SMODS.load_file("content/"..v..".lua"))()
 end
 
 Mallatro.data.custom_card_areas = function(game)
@@ -53,4 +54,14 @@ Mallatro.data.custom_collection_tabs = function()
 		tabs[#tabs+1] = v()
 	end
 	return tabs
+end
+
+Mallatro.data.calculate = function(self,context)
+	if context.after then
+		for _, card in ipairs(G.mall_resident_area.cards) do
+			if card.ability.res_active then
+				Mallatro.ease_charges(card)
+			end
+		end
+	end
 end

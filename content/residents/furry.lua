@@ -3,7 +3,7 @@ Mallatro.Resident{
 	res_colour = HEX("fcab66"),
 	res_set = "canon",
 	config = { extra = {xmult_mod = .1, xmult = 1, anim_timer = 0} },
-	pos = {x=1,y=1},
+	pos = {x=3,y=0},
 	calculate = function(self,card,context)
 		if context.before and #G.hand.cards > 0 then
 			local pool = {}

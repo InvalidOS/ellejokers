@@ -3,17 +3,6 @@ local caption = '{C:elle,s:0.7,E:1}'
 
 return {
 	descriptions = {
-		Other = {
-			undiscovered_mall_resident = {
-				name="Not Discovered",
-				text={
-					"Purchase or obtain",
-					"this resident in an",
-					"unseeded run to",
-					"learn more",
-				}
-			}
-		},
 		mall_Resident = {
 			-- Bio stuff :)
 			undiscovered = {
@@ -76,13 +65,31 @@ return {
 					"more {C:red}sentient{} than intended."
 				}
 			},
+			res_mall_cheshire = {
+				name = "Cheshire",
+				text = {
+					"Spend {C:green}charges{} to {C:red}destroy",
+					"selected cards and",
+					"draw from your {C:attention}Deck",
+					"{C:red}#1#{} discard"
+				},
+				res_bio = {
+					"After being forced out of",
+					"{C:res_mall_chloe}Chloe{}'s body and destroying",
+					"the mind of her {C:res_mall_sarah}creator{},",
+					"{C:res_mall_chloe}Chloe{}'s tail eventually made",
+					"a return, with her own full",
+					"body and the freedom to",
+					"be unapologetically herself."
+				}
+			},
 			res_mall_p41 = {
 				name = 'Prototype #1#41',
 				text = {
 					"Copy abilities of {C:attention}#2#{} random",
 					"{C:attention}copyable{} Jokers, changes",
 					"when {C:attention}Blind{} is selected",
-					"{C:red}#3#{} Joker slot"
+					"{C:red}#3#{} Joker slots"
 				},
 				res_bio = {
 					"The experiments to create",
@@ -95,7 +102,46 @@ return {
 					"pivoted towards making a tail."
 				}
 			},
-		}
+		},
+		Joker = {
+			j_mall_charging_cable = {
+				name = 'Charging Cable',
+				text = {
+					"{C:mall_Resident}Residents{} gain {C:attention}+#1#{} full",
+					"bar of max {C:green}charge"
+				}
+			}
+		},
+		Tarot = {
+			c_mall_charged = {
+				name = 'The Charged',
+				text = {
+					"Fully {C:green}charge{} the",
+					"held {C:mall_Resident}Resident"
+				}
+			}
+		},
+		Spectral = {
+			c_mall_overcharged = {
+				name = "Overcharged",
+				text = {
+					"{C:mall_Resident}Residents{} permanently",
+					"gain {C:attention}#1#{} max {C:green}charge",
+					"{C:red}#2#{} hand size"
+				}
+			}
+		},
+		Other = {
+			undiscovered_mall_resident = {
+				name="Not Discovered",
+				text={
+					"Purchase or obtain",
+					"this resident in an",
+					"unseeded run to",
+					"learn more",
+				}
+			}
+		},
 	},
 	misc = {
 		dictionary = {

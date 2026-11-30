@@ -3,7 +3,7 @@ Mallatro.Resident = SMODS.Center:extend{
 	discovered = true,
 	atlas = "mall_residents",
 	pos = { x = 0, y = 0 },
-	cost = 12,
+	cost = 0,
 	config = {},
 	blueprint_compat = true,
 	set = "mall_Resident",
@@ -38,13 +38,15 @@ Mallatro.Resident = SMODS.Center:extend{
 	res_set = "canon",
 	no_run_select = false,
 	res_can_active = function(self,card)
-		return card.ability.res_active <= card.ability.res_charges
+		return true
 	end,
 	set_ability = function(self,card,initial,delay_sprites)
 		if card.ability.res_active then
-			card.ability.res_active.charges = card.ability.res_active.max
+			card.ability.res_active.charges = card.ability.res_active.charges or card.ability.res_active.max
+			card.ability.res_active.cost = card.ability.res_active.cost or card.ability.res_active.max
 		end
-	end
+	end,
+	res_active = function(self,card) end
 }
 G.C.SET.mall_Resident = HEX("a86de2")
 G.C.SECONDARY_SET.mall_Resident = HEX("cd97ef")
@@ -330,7 +332,8 @@ SMODS.Shader{
 		return {
 			progress = active and (active.charges/active.max) or 0,
 			time = G.TIMERS.REAL,
-			charges = active and active.max or 0
+			charges = active and active.max or 0,
+			cost = active.cost or 0
 		}
 	end
 }
@@ -349,8 +352,8 @@ local function create_charges_ui(card)
 			},
 			nodes = {{
 				n = G.UIT.C,
-				align = 'cm',
 				config = {
+					align = 'cm',
 					colour = G.C.BLACK,
 					minw = .2,
 					minh = G.CARD_H-.4,
@@ -370,14 +373,51 @@ local function create_charges_ui(card)
 	}
 end
 
+local function create_charge_use_ui(card)
+	return UIBox{
+		definition = {
+			n = G.UIT.ROOT,
+			config = {
+				colour = G.C.GREEN,
+				func = "mall_can_use_active",
+				shadow = true,
+				padding = .1,
+				r = true,
+				align = "cm",
+				emboss = .05,
+				minw=1.8,
+				card = card,
+				button = 'mall_use_active'
+			},
+			nodes = {{
+				n = G.UIT.T,
+				config = {
+					text = localize("b_use"),
+					colour = G.C.WHITE,
+					scale = .4
+				}
+			}}
+		},
+		config = {
+			align = 'bm',
+			major = card,
+			parent = card,
+			offset = { x = 0, y = 0 }
+		}
+	}
+end
+
 SMODS.DrawStep {
 	key = 'mall_resident_active',
 	order = -40,
 	func = function(card, layer)
 		if card.children.mall_active_charges then
 			card.children.mall_active_charges:draw()
-		elseif G.mall_resident_area and card.area == G.mall_resident_area and card.ability.res_active then
+		elseif card.area and (card.area == G.mall_resident_area or card.area == SMODS.RunSelect.Internals.preview_area) and card.ability.res_active and card.ability.res_active.max > 0 then
 			card.children.mall_active_charges = create_charges_ui(card)
+			if card.area == G.mall_resident_area then
+				card.children.mall_active_button = create_charge_use_ui(card)
+			end
 		end
 		if card.children.mall_active_button then
 			card.children.mall_active_button:draw()
@@ -387,28 +427,25 @@ SMODS.DrawStep {
 
 local highlight_ref = Card.highlight
 function Card.highlight(self, is_highlighted)
-	if is_highlighted and self.config.res_active and self.area == G.mall_resident_area then
-		--self.children.mall_active_button = create_charge_use_ui(self)
-	elseif self.children.mall_active_button then
-		self.children.mall_active_button:remove()
-		self.children.mall_active_button = nil
-	end
-
-	return highlight_ref(self, is_highlighted)
+	return self.area ~= G.mall_resident_area and highlight_ref(self, is_highlighted)
 end
 
 function Mallatro.max_charges(card) -- hookable :)
-	return card.ability.res_active.max
+	local levels = 1
+	for i, v in ipairs(SMODS.find_card('j_mall_charging_cable')) do
+		levels = levels + v.ability.extra.overcharges
+	end
+	return card.ability.res_active.max*levels
 end
 
-function Mallatro.ease_charges(card,mod, instant)
+function Mallatro.ease_charges(card,mod,instant,silent)
 	G.E_MANAGER:add_event(Event({
 		trigger = 'immediate',
 		func = function()
 
 			local target = card.ability.res_active.charges + (mod or 1)
-			local amt = math.max(math.min(target,Mallatro.max_charges(card)),0)
-
+			local amt = math.max(math.min(target,math.max(Mallatro.max_charges(card),card.ability.res_active.charges)),0)
+			mod = amt-card.ability.res_active.charges
 			if amt ~= card.ability.res_active.charges then
 				G.E_MANAGER:add_event(Event({
 					trigger = 'ease',
@@ -416,13 +453,35 @@ function Mallatro.ease_charges(card,mod, instant)
 					ref_table = card.ability.res_active,
 					ref_value = 'charges',
 					ease_to = amt,
-					delay = instant and 0 or 0.2,
+					delay = instant and 0 or 0.2*math.abs(mod),
 					timer = "REAL",
-					ease = "quad"
+					ease = "inoutquad"
 				}))
-				card:juice_up()
-				play_sound(mod<0 and 'mall_charge_down' or amt%card.ability.res_active.max==0 and 'mall_charge_full' or 'mall_charge_small')
+				if not silent then
+					card:juice_up()
+					play_sound(mod<0 and 'mall_charge_down' or amt%card.ability.res_active.max==0 and 'mall_charge_full' or 'mall_charge_small')
+				end
 			end
 		return true end
 	}))
+end
+
+function Mallatro.use_active(card)
+	card.config.center:res_active(card)
+	Mallatro.ease_charges(card,-card.ability.res_active.cost,nil,true)
+end
+
+function G.FUNCS.mall_use_active(e)
+	Mallatro.use_active(e.config.card)
+end
+
+function G.FUNCS.mall_can_use_active(e)
+	local card = e.config.card
+	if card.config.center:res_can_active(card) and card.ability.res_active.charges >= card.ability.res_active.cost then
+		e.config.colour = G.C.GREEN
+		e.config.button = 'mall_use_active'
+	else
+		e.config.colour = G.C.UI.BACKGROUND_INACTIVE
+		e.config.button = nil
+	end
 end

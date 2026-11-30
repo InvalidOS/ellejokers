@@ -2,7 +2,7 @@ Mallatro.Resident{
 	key="rebecca",
 	res_colour = HEX("ff863e"),
 	res_set = "canon",
-	pos = {x=0,y=0}
+	pos = {x=2,y=1}
 }
 
 Mallatro.OverlayShop{
