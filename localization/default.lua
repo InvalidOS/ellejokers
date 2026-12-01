@@ -175,13 +175,16 @@ return {
 			k_mall_resident = "Resident",
 			k_mall_visitor = "Visitor",
 			b_mall_residents = "Residents",
-			b_mall_statuses = "Statuses",
+			--b_mall_statuses = "Statuses",
 
+			mall_res_set_all = "All Cards",
 			mall_res_set_canon = "The Mall",
+			mall_res_set_cameo = "Friends/Extras",
+
 			mall_prototype_activate = "Yeah~!",
 
 			run_select_mall_residents = "Select Resident",
-			run_select_mall_residents_random = "Random Resident"
+			run_select_mall_residents_random = "Random Resident",
 		}
 	}
 }

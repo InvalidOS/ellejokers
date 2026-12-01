@@ -23,10 +23,11 @@ Mallatro.Resident = SMODS.Center:extend{
 			bar.nodes[1].config.shader = "mall_active"
 			badges[#badges + 1] = bar
 		end]]
-		badges[#badges + 1] = create_badge(self.res_visitor and localize(type(self.res_visitor)=="string" and self.res_visitor or 'k_mall_visitor') or localize('k_mall_resident'),
+		local set = Mallatro.resident_sets[self.res_set]
+		badges[#badges + 1] = create_badge(localize(self.res_badge_key or set.badge_key or 'k_mall_resident'),
 			not Mallatro.card_obscured(card) and self.colour or get_type_colour(card.config.center or card.config, card), G.C.WHITE,1.2)
 		badges[#badges + 1] = create_badge(localize('mall_res_set_'..self.res_set),
-			Mallatro.resident_sets[self.res_set].colour, G.C.WHITE,.8)
+			set.colour, G.C.WHITE,.8)
 	end,
 	inject = function(self)
 		-- call the parent function to ensure all pools are set
@@ -62,13 +63,25 @@ G.ARGS.LOC_COLOURS.mall_Resident = HEX("cd97ef")
 
 function Mallatro.ResidentSet(t)
 	Mallatro.resident_sets[t.key] = t
-	Mallatro.resident_sets_ordered[#Mallatro.resident_sets+1] = t
+	Mallatro.resident_sets_ordered[#Mallatro.resident_sets_ordered+1] = t
 	G.ARGS.LOC_COLOURS["res_set_"..t.key] = t.colour
 end
 
 Mallatro.ResidentSet{
+	key="all",
+	colour=G.C.RED
+}
+
+Mallatro.ResidentSet{
 	key="canon",
-	colour=HEX("a86de2")
+	colour=HEX("a86de2"),
+	badge_key = 'k_mall_resident'
+}
+
+Mallatro.ResidentSet{
+	key="cameo",
+	colour=HEX("a86de2"),
+	badge_key = 'k_mall_visitor'
 }
 
 function Mallatro.custom_card_areas.resident(game)
@@ -117,10 +130,13 @@ function Mallatro.custom_collection_tabs.residents()
 	}
 end
 
+Mallatro.collection_set = "canon"
+
 function Mallatro.create_UIBox_your_collection_residents()
+
 	local pool = {}
 	for k, v in pairs(G.P_CENTER_POOLS.mall_Resident) do
-		if not v.no_collection then pool[#pool+1] = v end
+		if not v.no_collection and (v.res_set == Mallatro.collection_set or Mallatro.collection_set=="all") then pool[#pool+1] = v end
 	end
 
 	local rows = {2,2}
@@ -132,7 +148,6 @@ function Mallatro.create_UIBox_your_collection_residents()
 	end
 
 	G.your_collection = {}
-
 	local get_collection_page = function(page, parent)
 		EMPTY(G.your_collection)
 		local nodes = {}
@@ -220,6 +235,37 @@ function Mallatro.create_UIBox_your_collection_residents()
 		})
 	end
 
+	local rt = {v=localize('mall_res_set_'..Mallatro.collection_set)}
+	local sets = {}
+	for i, v in ipairs(Mallatro.resident_sets_ordered) do
+		sets[#sets+1] = localize('mall_res_set_'..v.key)
+	end
+	--print(sets)
+
+	local bottom = {n=G.UIT.R,config={align="cm"},nodes = {
+		{n=G.UIT.R, config={w = 6,align = "cm"}, nodes={
+			SMODS.GUI.dropdown_select({
+				options = sets,
+				close_on_select = true,
+				max_menu_h = 4,
+				callback = "mall_collection_set",
+				minw = 3,
+				ref_table=rt,
+				ref_value="v",
+				align = "cl",
+		}),
+		(cards_per_page < #pool) and {n=G.UIT.R, config={w = 6,align = "cm"}, nodes={
+			create_option_cycle{
+				options = options,
+				w = 4.5,
+				cycle_shoulders = true,
+				opt_callback = 'SMODS_card_collection_page',
+				current_option = 1,
+				colour = G.ACTIVE_MOD_UI and (G.ACTIVE_MOD_UI.ui_config or {}).collection_option_cycle_colour or G.C.RED,
+				no_pips = true,
+				focus_args = {snap_to = true, nav = 'wide'}
+		}}} or nil
+	}}}}
 	G.FUNCS.SMODS_card_collection_page = function(e)
 		if not e or not e.cycle_config then return end
 		local parent = G.OVERLAY_MENU:get_UIE_by_ID("residents_content")
@@ -234,21 +280,27 @@ function Mallatro.create_UIBox_your_collection_residents()
 					n = G.UIT.O,
 					config = {
 						id = "residents_content",
-						object = get_collection_page(1)
+						object = get_collection_page(1,nil)
 					}
 				}
 			}},
-			(cards_per_page < #pool) and {n=G.UIT.R, config={align = "cm"}, nodes={
-				create_option_cycle({options = options, w = 4.5, cycle_shoulders = true, opt_callback = 'SMODS_card_collection_page', current_option = 1, colour = G.ACTIVE_MOD_UI and (G.ACTIVE_MOD_UI.ui_config or {}).collection_option_cycle_colour or G.C.RED, no_pips = true, focus_args = {snap_to = true, nav = 'wide'}})
-			}} or nil,
+			bottom,
 	}})
 end
 
-function G.FUNCS.mall_your_collection_residents(e)
+function G.FUNCS.mall_collection_set(e)
+	local rt = e.config.args_table.ref_table
+	for i, v in ipairs(Mallatro.resident_sets_ordered) do -- Get resident set from localized name
+		if localize("mall_res_set_"..v.key)==rt.v then Mallatro.collection_set = v.key end
+	end
+	G.E_MANAGER:add_event(Event{func=function()
+		G.FUNCS.overlay_menu{config={offset={x=0,y=0}},definition = Mallatro.create_UIBox_your_collection_residents()}
+	return true end})
+end
+
+function G.FUNCS.mall_your_collection_residents()
 	G.SETTINGS.paused = true
-	G.FUNCS.overlay_menu{
-		definition = Mallatro.create_UIBox_your_collection_residents(),
-	}
+	G.FUNCS.overlay_menu{definition = Mallatro.create_UIBox_your_collection_residents()}
 end
 
 local achook = CardArea.align_cards

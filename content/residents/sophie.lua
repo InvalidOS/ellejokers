@@ -3,7 +3,7 @@ Mallatro.Resident{
 	--colour = HEX("fcab66"),
 	res_set = "canon",
 	pos = {x=0,y=2},
-	config = {res_active = {max=2,charges=2,cost=1,gain=0}, extra={timer_def = 90, timer = 90, timer_rate = 1, ante_scaling=2}},
+	config = {res_active = {max=2,charges=2,cost=1,gain=2}, extra={timer_def = 90, timer = 90, timer_rate = 1, ante_scaling=2}},
 	loc_vars = function(self,info_queue,card)
 		info_queue[#info_queue+1] = G.P_CENTERS.e_mall_burnt
 		return {vars={card.ability.extra.timer_def,card.ability.extra.ante_scaling}}
@@ -34,7 +34,6 @@ Mallatro.Resident{
 			card.ability.extra.timer = math.max(card.ability.extra.timer - rdt*card.ability.extra.timer_rate,0)
 			if card.ability.extra.timer == 0 then
 				Mallatro.sophie_block = true
-				print("test")
 				if #G.hand.highlighted == 0 then
 					G.hand:add_to_highlighted(pseudorandom_element(G.hand.cards,'mall_sophie_timeout'))
 				end
@@ -42,6 +41,7 @@ Mallatro.Resident{
 				G.FUNCS.play_cards_from_highlighted()
 			end
 		end
+		if card.ability.res_active.gain ~= card.ability.res_active.max then card.ability.res_active.gain = card.ability.res_active.max end
 	end,
 	calculate = function(self,card,context)
 		if context.setting_blind or context.after or context.starting_shop then

@@ -3,7 +3,7 @@ Mallatro.Resident{
 	--colour = HEX("fcab66"),
 	res_set = "canon",
 	pos = {x=3,y=1},
-	config = {res_active = {max=3,charges=0,cost=0}, extra={discards=-1}},
+	config = {res_active = {max=3,charges=0,cost=0,gain=.5}, extra={discards=-1}},
 	loc_vars = function(self,info_queue,card)
 		return {vars={SMODS.signed(card.ability.extra.discards)}}
 	end,
