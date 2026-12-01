@@ -10,7 +10,7 @@ SMODS.Consumable{
 			delay = 0.4,
 			func = function()
 				for _, v in ipairs(G.mall_resident_area.cards) do
-					Mallatro.ease_charges(v,Mallatro.max_charges(v),nil,true)
+					Mallatro.ease_charges(v,v.ability.res_active.max,nil,true)
 				end
 				
 				play_sound('mall_charge_max',1.4,.8)
