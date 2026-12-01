@@ -27,7 +27,7 @@ SMODS.Consumable{
 	end,
 	in_pool = function(self)
 		for _, v in ipairs(G.mall_resident_area.cards) do
-			if v.ability.res_active then return true end
+			if v.ability.res_active and v.ability.res_active.charges < Mallatro.max_charges(v) then return true end
 		end
 		return false
 	end
