@@ -167,6 +167,7 @@ SMODS.Edition {
 		if context.after then
 			G.E_MANAGER:add_event(Event{func=function()
 					card:set_edition(nil,false,true)
+					card:juice_up()
 			return true end})
 		end
 		if context.discard and card == context.other_card then
