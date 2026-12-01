@@ -68,6 +68,8 @@ function Mallatro.add_status(args)
 	discover_card(center)
 	local status_table = card.ability.mall_statuses[args.key] or {key = args.key,amt = 0}
 	status_table.amt = status_table.amt + 1
+	if center.sound and not args.silent then play_sound(center.sound) end
+	if not args.no_juice then card:juice_up() end
 	card.ability.mall_statuses[args.key] = status_table
 end
 
@@ -76,6 +78,7 @@ function Mallatro.remove_status(args)
 	card.ability.mall_statuses = card.ability.mall_statuses or {}
 	local status_table = card.ability.mall_statuses[args.key] or {key = args.key,amt = 0}
 	status_table.amt = status_table.amt - 1
+	if not args.no_juice then card:juice_up() end
 	card.ability.mall_statuses[args.key] = status_table.amt > 0 and status_table or nil
 end
 

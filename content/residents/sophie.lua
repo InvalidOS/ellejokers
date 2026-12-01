@@ -3,9 +3,10 @@ Mallatro.Resident{
 	--colour = HEX("fcab66"),
 	res_set = "canon",
 	pos = {x=0,y=2},
-	config = {res_active = {max=3,charges=3,cost=1,gain=0}, extra={timer_def = 60, timer = 60, timer_rate = 1}},
+	config = {res_active = {max=2,charges=2,cost=1,gain=0}, extra={timer_def = 90, timer = 90, timer_rate = 1, ante_scaling=2}},
 	loc_vars = function(self,info_queue,card)
-		return {vars={card.ability.extra.timer_def}}
+		info_queue[#info_queue+1] = G.P_CENTERS.st_mall_burnt
+		return {vars={card.ability.extra.timer_def,card.ability.extra.ante_scaling}}
 	end,
 	res_can_active = function(self,card)
 		return G.STATE == G.STATES.SELECTING_HAND and #SMODS.Edition:get_edition_cards(G.hand, true)>0
@@ -24,8 +25,6 @@ Mallatro.Resident{
 			end
 		end
 		Mallatro.add_status({key='st_mall_burnt',card=pseudorandom_element(targets,'mall_sophie_target')})
-		
-		print("add burn to card please")
 	end,
 	update = function(self,card,dt)
 		local rdt = G.real_dt
@@ -46,9 +45,9 @@ Mallatro.Resident{
 	calculate = function(self,card,context)
 		if context.setting_blind or context.after or context.starting_shop then
 			Mallatro.ease_charges(card,card.ability.res_active.max)
-			G.E_MANAGER:add_event(Event{blocking=false,func=function()
+			G.E_MANAGER:add_event(Event{blocking=false,trigger="after",delay=.2,func=function()
 				if not G.GAME.blind.in_blind then return true end
-				if Mallatro.do_sophie_timer then
+				if Mallatro.do_sophie_timer() then
 					local c = card.children.mall_sophie_timer.definition.nodes[1].config.colour
 					c[1] = 1
 					c[2] = 1
@@ -81,11 +80,17 @@ Mallatro.Resident{
 				ease = "outquad"
 			}))
 		end
-	end
+	end,
+	add_to_deck = function(self, card, from_debuff)
+		G.GAME.starting_params.ante_scaling = G.GAME.starting_params.ante_scaling*card.ability.extra.ante_scaling
+	end,
+	remove_from_deck = function(self, card, from_debuff)
+		G.GAME.starting_params.ante_scaling = G.GAME.starting_params.ante_scaling/card.ability.extra.ante_scaling
+	end,
 }
 
 function Mallatro.do_sophie_timer()
-	return G.STATE == G.STATES.SELECTING_HAND
+	return G.STATE == G.STATES.SELECTING_HAND or G.STATE == G.STATES.DRAW_TO_HAND
 end
 
 function Mallatro.format_sophie_text(amt)
@@ -129,71 +134,42 @@ SMODS.DrawStep {
 	end
 }
 
---[[SMODS.Edition {
-	key = 'burnt',
-	shader = 'mall_burnt',
-	sound = { sound = 'mall_fizz', per = 1.4, vol = 0.6 },
-	config = { xmult = 2, held_xmult = .5, penalty = 5 },
-	in_shop = false,
-	in_pool = function() return false end,
-	calculate = function(self,card,context)
-		if context.main_scoring then
-			if context.cardarea == G.play then
-				return {
-					xmult = card.edition.xmult,
-					sound_override = 'multhit2'
-				}
-			end
-			return {
-				xmult = card.edition.held_xmult,
-				sound_override = 'mall_burn_hurt'
-			}
-		end
-		if context.after then
-			G.E_MANAGER:add_event(Event{func=function()
-					card:set_edition(nil,false,true)
-			return true end})
-		end
-		if context.discard and card == context.other_card then
-			G.E_MANAGER:add_event(Event{func=function()
-				local sophie = SMODS.find_card('res_mall_sophie')[1]
-				sophie.ability.extra.timer = sophie.ability.extra.timer - card.edition.penalty
-				card:set_edition(nil,false,true)
-				play_sound('mall_burn_hurt')
-			return true end})
-		end
-	end
-}
-
-SMODS.Shader {
-	key = 'mall_burnt',
-	path = 'burnt_placebo.fs'
-}]]
-
 Mallatro.Status{
 	key = "burnt",
-	calculate = function(self,card,context)
-		print("TEST")
+	sound = 'mall_fizz',
+	config = {xmult=2,held_xmult=.75,penalty=20},
+	loc_vars = function(self,info_queue,card)
+		return {vars={self.config.xmult,self.config.held_xmult,SMODS.signed(-self.config.penalty)}}
+	end,
+	calculate = function(self,card,context,status)
 		if context.main_scoring then
 			if context.cardarea == G.play then
 				return {
-					xmult = card.edition.xmult
+					xmult = status.config.xmult,
+					sound='mall_fizz',
+					message = localize{type = 'variable', key = 'a_xmult', vars = {status.config.xmult}},
+					colour = G.C.RED,
+					remove_default_message = true
 				}
 			end
 			return {
-				xmult = card.edition.held_xmult
+				xmult = status.config.held_xmult,
+				sound='mall_burn_hurt',
+				message = localize{type = 'variable', key = 'a_xmult', vars = {status.config.held_xmult}},
+				colour = G.C.RED,
+				remove_default_message = true
 			}
 		end
 		if context.after then
 			G.E_MANAGER:add_event(Event{func=function()
-					card:set_edition(nil,false,true)
+					Mallatro.remove_status{card=card,key='st_mall_burnt'}
 			return true end})
 		end
 		if context.discard and card == context.other_card then
 			G.E_MANAGER:add_event(Event{func=function()
 				local sophie = SMODS.find_card('res_mall_sophie')[1]
-				sophie.ability.extra.timer = sophie.ability.extra.timer - card.edition.penalty
-				card:set_edition(nil,false,true)
+				sophie.ability.extra.timer = sophie.ability.extra.timer - status.config.penalty
+				Mallatro.remove_status{card=card,key='st_mall_burnt'}
 				play_sound('mall_burn_hurt')
 			return true end})
 		end

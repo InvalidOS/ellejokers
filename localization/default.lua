@@ -83,6 +83,21 @@ return {
 					"be unapologetically herself."
 				}
 			},
+			res_mall_sophie = {
+				name = 'Sophie',
+				text = {
+					"There is a {C:attention}#1#{} second",
+					"{C:red}time limit{} while you",
+					"select your {C:attention}Hand{},",
+					"{C:attention}Use{} to apply {C:red}Burnt",
+					"to a random held card",
+					"but {C:red}speed up{} the {attention}timer",
+					"{C:red}X#2#{} base Blind size"
+				},
+				res_bio = {
+					""
+				}
+			},
 			res_mall_p41 = {
 				name = 'Prototype #1#41',
 				text = {
@@ -116,9 +131,11 @@ return {
 			st_mall_burnt = {
 				name = "Burnt",
 				text = {
-					"{X:mult,C:white}X2{} Mult when scored",
-					"{X:mult,C:white}X0.5{} Mult otherwise",
-					"{C:attention}-5s{} when discarded"
+					"{X:mult,C:white}X#1#{} Mult",
+					"{X:mult,C:white}X#2#{} Mult when held",
+					"or when {C:attention}unscoring",
+					"{C:attention}#3#{} seconds on discard",
+					"Removed after hand"
 				}
 			}
 		},

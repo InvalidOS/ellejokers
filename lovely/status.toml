@@ -9,12 +9,13 @@ target = 'functions/common_events.lua'
 pattern = '''    -- TARGET: evaluate your own general effects'''
 position = 'after'
 payload = '''
+
 if card.ability.mall_statuses then
     local effect_final = {}
-    for _, key in pairs(card.ability.mall_statuses) do
+    for key, _ in pairs(card.ability.mall_statuses) do
         local status = G.P_CENTERS[key]
         if status and status.calculate then
-            local status_return = status:calculate(card, context)
+            local status_return = status:calculate(card, context, status)
             if status_return then
                 effect_final[#effect_final + 1] = status_return
             end
