@@ -9,6 +9,6 @@
 		"Steamodded (>=26.1014.0~dev-c)"
 	],
 	"main_file": "main.lua",
-	"version": "2.0~rewrite",
+	"version": "1.0~rewrite",
 	"icon_path": "modicon.png"
 }
