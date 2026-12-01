@@ -1,6 +1,6 @@
 Mallatro.Resident{
 	key="sophie",
-	--res_colour = HEX("fcab66"),
+	--colour = HEX("fcab66"),
 	res_set = "canon",
 	pos = {x=0,y=2},
 	config = {res_active = {max=3,charges=3,cost=1,gain=0}, extra={timer_def = 60, timer = 60, timer_rate = 1}},
@@ -8,7 +8,7 @@ Mallatro.Resident{
 		return {vars={card.ability.extra.timer_def}}
 	end,
 	res_can_active = function(self,card)
-		return G.STATE == G.STATES.SELECTING_HAND
+		return G.STATE == G.STATES.SELECTING_HAND and #SMODS.Edition:get_edition_cards(G.hand, true)>0
 	end,
 	res_active = function(self, card)
 		card.ability.extra.timer_rate = card.ability.extra.timer_rate*2
@@ -16,6 +16,15 @@ Mallatro.Resident{
 		c[1] = G.C.RED[1]
 		c[2] = G.C.RED[2]
 		c[3] = G.C.RED[3]
+
+		local targets = {}
+		for i,v in ipairs(G.hand.cards) do
+			if not(v.ability.mall_statuses and v.ability.mall_statuses.st_mall_burnt) then
+				targets[#targets+1] = v
+			end
+		end
+		Mallatro.add_status({key='st_mall_burnt',card=pseudorandom_element(targets,'mall_sophie_target')})
+		
 		print("add burn to card please")
 	end,
 	update = function(self,card,dt)
@@ -27,7 +36,7 @@ Mallatro.Resident{
 				Mallatro.sophie_block = true
 				print("test")
 				if #G.hand.highlighted == 0 then
-					G.hand:add_to_highlighted(pseudorandom_element(G.hand.cards))
+					G.hand:add_to_highlighted(pseudorandom_element(G.hand.cards,'mall_sophie_timeout'))
 				end
 				G.FUNCS.exit_overlay_menu()
 				G.FUNCS.play_cards_from_highlighted()
@@ -35,11 +44,11 @@ Mallatro.Resident{
 		end
 	end,
 	calculate = function(self,card,context)
-		if context.setting_blind or context.after then
+		if context.setting_blind or context.after or context.starting_shop then
 			Mallatro.ease_charges(card,card.ability.res_active.max)
 			G.E_MANAGER:add_event(Event{blocking=false,func=function()
 				if not G.GAME.blind.in_blind then return true end
-				if G.STATE == G.STATES.SELECTING_HAND then
+				if Mallatro.do_sophie_timer then
 					local c = card.children.mall_sophie_timer.definition.nodes[1].config.colour
 					c[1] = 1
 					c[2] = 1
@@ -117,6 +126,105 @@ SMODS.DrawStep {
 		elseif card.config.center_key == "res_mall_sophie" and (card.area and card.area == G.mall_resident_area) then
 			card.children.mall_sophie_timer = Mallatro.create_sophie_timer_ui(card)
 		end
+	end
+}
+
+--[[SMODS.Edition {
+	key = 'burnt',
+	shader = 'mall_burnt',
+	sound = { sound = 'mall_fizz', per = 1.4, vol = 0.6 },
+	config = { xmult = 2, held_xmult = .5, penalty = 5 },
+	in_shop = false,
+	in_pool = function() return false end,
+	calculate = function(self,card,context)
+		if context.main_scoring then
+			if context.cardarea == G.play then
+				return {
+					xmult = card.edition.xmult,
+					sound_override = 'multhit2'
+				}
+			end
+			return {
+				xmult = card.edition.held_xmult,
+				sound_override = 'mall_burn_hurt'
+			}
+		end
+		if context.after then
+			G.E_MANAGER:add_event(Event{func=function()
+					card:set_edition(nil,false,true)
+			return true end})
+		end
+		if context.discard and card == context.other_card then
+			G.E_MANAGER:add_event(Event{func=function()
+				local sophie = SMODS.find_card('res_mall_sophie')[1]
+				sophie.ability.extra.timer = sophie.ability.extra.timer - card.edition.penalty
+				card:set_edition(nil,false,true)
+				play_sound('mall_burn_hurt')
+			return true end})
+		end
+	end
+}
+
+SMODS.Shader {
+	key = 'mall_burnt',
+	path = 'burnt_placebo.fs'
+}]]
+
+Mallatro.Status{
+	key = "burnt",
+	calculate = function(self,card,context)
+		print("TEST")
+		if context.main_scoring then
+			if context.cardarea == G.play then
+				return {
+					xmult = card.edition.xmult
+				}
+			end
+			return {
+				xmult = card.edition.held_xmult
+			}
+		end
+		if context.after then
+			G.E_MANAGER:add_event(Event{func=function()
+					card:set_edition(nil,false,true)
+			return true end})
+		end
+		if context.discard and card == context.other_card then
+			G.E_MANAGER:add_event(Event{func=function()
+				local sophie = SMODS.find_card('res_mall_sophie')[1]
+				sophie.ability.extra.timer = sophie.ability.extra.timer - card.edition.penalty
+				card:set_edition(nil,false,true)
+				play_sound('mall_burn_hurt')
+			return true end})
+		end
+	end
+}
+
+local burn_shader = love.graphics.newShader(SMODS.NFS.newFileData(SMODS.current_mod.path ..
+	"assets/shaders/burnt.fs"):getString())
+SMODS.SpriteStep {
+	key = "burnt",
+	func = function(self, image, quad, sprite)
+		local s = burn_shader--love.keyboard.isDown("lshift") and burn_shader_old or burn_shader
+		love.graphics.setShader(s)
+		
+		local card = sprite.parent or sprite.role.major
+
+		local w,h = quad:getTextureDimensions()
+		local sw,sh = quad:getViewport()
+
+		s:send("offset", {w,h,sw,sh})
+		s:send("seed", card.unique_val)
+		s:send("amp", 1.5)
+		s:send("size", {sprite.scale.x,sprite.scale.y})
+
+		--print(sprite.scale)
+
+		love.graphics.draw(image,quad,0,0)
+	end,
+	should_apply = function(self, sprite)
+		local card = sprite.parent or sprite.role.major
+		return card and card.ability and card.ability.mall_statuses and card.ability.mall_statuses.st_mall_burnt
 	end
 }
 

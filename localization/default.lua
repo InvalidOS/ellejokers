@@ -112,6 +112,16 @@ return {
 				}
 			}
 		},
+		mall_Status = {
+			st_mall_burnt = {
+				name = "Burnt",
+				text = {
+					"{X:mult,C:white}X2{} Mult when scored",
+					"{X:mult,C:white}X0.5{} Mult otherwise",
+					"{C:attention}-5s{} when discarded"
+				}
+			}
+		},
 		Tarot = {
 			c_mall_charged = {
 				name = 'The Charged',
@@ -148,6 +158,7 @@ return {
 			k_mall_resident = "Resident",
 			k_mall_visitor = "Visitor",
 			b_mall_residents = "Residents",
+			b_mall_statuses = "Statuses",
 
 			mall_res_set_canon = "The Mall",
 			mall_prototype_activate = "Yeah~!",

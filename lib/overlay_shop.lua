@@ -1,3 +1,5 @@
+-- becca's gonna remain unimplemented for now bc i wanna rewrite all the old code to be better and more modular
+
 Mallatro.overlay_shops = {
 	shops = {},
 }

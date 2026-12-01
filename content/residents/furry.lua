@@ -1,6 +1,6 @@
 Mallatro.Resident{
 	key="furry",
-	res_colour = HEX("fcab66"),
+	colour = HEX("fcab66"),
 	res_set = "canon",
 	config = { extra = {xmult_mod = .1, xmult = 1, anim_timer = 0} },
 	pos = {x=3,y=0},

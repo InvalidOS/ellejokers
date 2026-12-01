@@ -21,6 +21,7 @@ Mallatro = {
 for _, v in ipairs{ -- Lib
 	"assets",
 	"resident",
+	"status",
 	--"overlay_shop"
 } do
 	assert(SMODS.load_file("lib/"..v..".lua"))()

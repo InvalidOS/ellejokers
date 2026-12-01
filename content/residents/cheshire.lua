@@ -1,6 +1,6 @@
 Mallatro.Resident{
 	key="cheshire",
-	--res_colour = HEX("fcab66"),
+	--colour = HEX("fcab66"),
 	res_set = "canon",
 	pos = {x=3,y=1},
 	config = {res_active = {max=3,charges=0,cost=0}, extra={discards=-1}},

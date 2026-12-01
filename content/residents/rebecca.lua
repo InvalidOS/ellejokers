@@ -1,6 +1,6 @@
 Mallatro.Resident{
 	key="rebecca",
-	res_colour = HEX("ff863e"),
+	colour = HEX("ff863e"),
 	res_set = "canon",
 	pos = {x=2,y=1}
 }

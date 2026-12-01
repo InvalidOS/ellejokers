@@ -24,16 +24,16 @@ Mallatro.Resident = SMODS.Center:extend{
 			badges[#badges + 1] = bar
 		end]]
 		badges[#badges + 1] = create_badge(self.res_visitor and localize(type(self.res_visitor)=="string" and self.res_visitor or 'k_mall_visitor') or localize('k_mall_resident'),
-			not Mallatro.card_obscured(card) and self.res_colour or get_type_colour(card.config.center or card.config, card), G.C.WHITE,1.2)
+			not Mallatro.card_obscured(card) and self.colour or get_type_colour(card.config.center or card.config, card), G.C.WHITE,1.2)
 		badges[#badges + 1] = create_badge(localize('mall_res_set_'..self.res_set),
 			Mallatro.resident_sets[self.res_set].colour, G.C.WHITE,.8)
 	end,
 	inject = function(self)
 		-- call the parent function to ensure all pools are set
 		SMODS.Center.inject(self)
-		G.ARGS.LOC_COLOURS[self.key] = self.res_colour
+		G.ARGS.LOC_COLOURS[self.key] = self.colour
 	end,
-	res_colour = HEX("a86de2"),
+	colour = HEX("a86de2"),
 	res_visitor = false,
 	res_set = "canon",
 	no_run_select = false,
@@ -45,6 +45,13 @@ Mallatro.Resident = SMODS.Center:extend{
 			card.ability.res_active.charges = card.ability.res_active.charges or card.ability.res_active.max
 			card.ability.res_active.cost = card.ability.res_active.cost or card.ability.res_active.max
 			card.ability.res_active.gain = card.ability.res_active.gain
+
+			-- i can't get this to work :(
+			--[[if card.area and card.area == SMODS.RunSelect.Internals.preview_area then
+				local c = card.ability.res_active.charges
+				card.ability.res_active.charges = 0
+				Mallatro.ease_charges(card,c,nil,true)
+			end]]
 		end
 	end,
 	res_active = function(self,card) end
