@@ -5,7 +5,7 @@ Mallatro.Resident{
 	pos = {x=0,y=2},
 	config = {res_active = {max=2,charges=2,cost=1,gain=0}, extra={timer_def = 90, timer = 90, timer_rate = 1, ante_scaling=2}},
 	loc_vars = function(self,info_queue,card)
-		info_queue[#info_queue+1] = G.P_CENTERS.st_mall_burnt
+		info_queue[#info_queue+1] = G.P_CENTERS.e_mall_burnt
 		return {vars={card.ability.extra.timer_def,card.ability.extra.ante_scaling}}
 	end,
 	res_can_active = function(self,card)
