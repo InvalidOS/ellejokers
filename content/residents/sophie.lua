@@ -18,13 +18,14 @@ Mallatro.Resident{
 		c[2] = G.C.RED[2]
 		c[3] = G.C.RED[3]
 
-		local targets = {}
+		pseudorandom_element(SMODS.Edition:get_edition_cards(G.hand, true),'mall_sophie_target'):set_edition("e_mall_burnt",false)
+		--[[local targets = {}
 		for i,v in ipairs(G.hand.cards) do
 			if not(v.ability.mall_statuses and v.ability.mall_statuses.st_mall_burnt) then
 				targets[#targets+1] = v
 			end
 		end
-		Mallatro.add_status({key='st_mall_burnt',card=pseudorandom_element(targets,'mall_sophie_target')})
+		Mallatro.add_status({key='st_mall_burnt',card=pseudorandom_element(targets,'mall_sophie_target')})]]
 	end,
 	update = function(self,card,dt)
 		local rdt = G.real_dt
@@ -134,7 +135,59 @@ SMODS.DrawStep {
 	end
 }
 
-Mallatro.Status{
+SMODS.Edition {
+	key = 'burnt',
+	shader = 'mall_burnt',
+	sound = { sound = 'mall_fizz', per = 1.4, vol = 0.6 },
+	config = { xmult = 2, held_xmult = .75, penalty = 20 },
+	loc_vars = function(self,info_queue,card)
+		return {vars={card.edition.xmult,card.edition.held_xmult,SMODS.signed(-card.edition.penalty)}}
+	end,
+	in_shop = false,
+	in_pool = function() return false end,
+	calculate = function(self,card,context)
+		if context.main_scoring then
+			if context.cardarea == G.play then
+				return {
+					xmult = card.edition.xmult,
+					sound='mall_fizz',
+					message = localize{type = 'variable', key = 'a_xmult', vars = {card.edition.xmult}},
+					colour = G.C.RED,
+					remove_default_message = true
+				}
+			end
+			return {
+				xmult = card.edition.held_xmult,
+				sound='mall_burn_hurt',
+				message = localize{type = 'variable', key = 'a_xmult', vars = {card.edition.held_xmult}},
+				colour = G.C.RED,
+				remove_default_message = true
+			}
+		end
+		if context.after then
+			G.E_MANAGER:add_event(Event{func=function()
+					card:set_edition(nil,false,true)
+			return true end})
+		end
+		if context.discard and card == context.other_card then
+			G.E_MANAGER:add_event(Event{func=function()
+				local sophie = SMODS.find_card('res_mall_sophie')[1]
+				sophie.ability.extra.timer = sophie.ability.extra.timer - card.edition.penalty
+				card:set_edition(nil,false,true)
+				play_sound('mall_burn_hurt')
+			return true end})
+		end
+	end
+}
+
+SMODS.Shader {
+	key = 'mall_burnt',
+	path = 'burnt_placebo.fs'
+}
+
+-- for another day
+
+--[[Mallatro.Status{
 	key = "burnt",
 	sound = 'mall_fizz',
 	config = {xmult=2,held_xmult=.75,penalty=20},
@@ -174,7 +227,7 @@ Mallatro.Status{
 			return true end})
 		end
 	end
-}
+}]]
 
 local burn_shader = love.graphics.newShader(SMODS.NFS.newFileData(SMODS.current_mod.path ..
 	"assets/shaders/burnt.fs"):getString())
@@ -191,7 +244,7 @@ SMODS.SpriteStep {
 
 		s:send("offset", {w,h,sw,sh})
 		s:send("seed", card.unique_val)
-		s:send("amp", 1.5)
+		s:send("amp", 1.5+math.sin(G.TIMERS.REAL)*.1)
 		s:send("size", {sprite.scale.x,sprite.scale.y})
 
 		--print(sprite.scale)
@@ -200,7 +253,8 @@ SMODS.SpriteStep {
 	end,
 	should_apply = function(self, sprite)
 		local card = sprite.parent or sprite.role.major
-		return card and card.ability and card.ability.mall_statuses and card.ability.mall_statuses.st_mall_burnt
+		--return card and card.ability and card.ability.mall_statuses and card.ability.mall_statuses.st_mall_burnt
+		return card and card.edition and card.edition.key=='e_mall_burnt'
 	end
 }
 

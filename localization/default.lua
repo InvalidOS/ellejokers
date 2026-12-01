@@ -127,15 +127,15 @@ return {
 				}
 			}
 		},
-		mall_Status = {
-			st_mall_burnt = {
+		Edition = {
+			e_mall_burnt = {
 				name = "Burnt",
 				text = {
 					"{X:mult,C:white}X#1#{} Mult",
 					"{X:mult,C:white}X#2#{} Mult when held",
-					"or when {C:attention}unscoring",
-					"{C:attention}#3#{} seconds on discard",
-					"Removed after hand"
+					"or when unscoring",
+					"{C:red}#3#{} seconds on {C:attention}discard",
+					"{C:attention}Removed{} after hand"
 				}
 			}
 		},

@@ -1,10 +1,11 @@
 --[[
 	burns will become a status eventually, once more statuses are added (likely in a dedicated "status update")
-	but until then this file will be empty and burns will be an edition
+	but until then this file will be shelved and burns will be an edition
 	-elle
 ]]
 
--- nevermind lmao we're doing this now because editions are WEIRD
+-- this needs far more polish to be a full mechanic
+-- ...also i don't see a reason in having it if there's only 1 status
 
 Mallatro.Status = SMODS.Center:extend{
 	unlocked = true,
