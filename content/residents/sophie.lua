@@ -244,7 +244,7 @@ SMODS.SpriteStep {
 		local sw,sh = quad:getViewport()
 
 		s:send("offset", {w,h,sw,sh})
-		s:send("seed", card.unique_val)
+		s:send("seed", (card.unique_val*100000)%1)
 		s:send("amp", 1.5+math.sin(G.TIMERS.REAL)*.1)
 		s:send("size", {sprite.scale.x,sprite.scale.y})
 

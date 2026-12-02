@@ -93,9 +93,6 @@ return {
 					"to a random held card",
 					"but {C:red}speed up{} the {attention}timer",
 					"{C:red}X#2#{} base Blind size"
-				},
-				res_bio = {
-					""
 				}
 			},
 			res_mall_p41 = {
@@ -117,6 +114,22 @@ return {
 					"pivoted towards making a tail."
 				}
 			},
+			res_mall_feri = {
+				name = 'Feri',
+				text = {
+					--Heart Cards can be consumed by this card to increase the amount of +mult permanently added to scored hearts cards, needed amount of hearts to increase Mult given increases each time it increases
+				},
+				res_bio = {
+					"This energetic {C:res_mall_feri}Pop Star{} is all",
+					"over {C:green}Plantoid{} society, and her",
+					"songs are real earworms!",
+					"Some have said that she can",
+					"be rather moody at home,",
+					"though when you have so",
+					"much on your plate, a little",
+					"tenseness should be expected."
+				}
+			},
 		},
 		Joker = {
 			j_mall_charging_cable = {
@@ -132,10 +145,10 @@ return {
 				name = "Burnt",
 				text = {
 					"{X:mult,C:white}X#1#{} Mult",
-					"{X:mult,C:white}X#2#{} Mult when held",
-					"or when unscoring",
+					"{X:mult,C:white}X#2#{} Mult when",
+					"held or unscoring",
 					"{C:red}#3#{} seconds on {C:attention}discard",
-					"{C:attention}Removed{} after hand"
+					"{C:inactive}(lasts only 1 hand)"
 				}
 			}
 		},

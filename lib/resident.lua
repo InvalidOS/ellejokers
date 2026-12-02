@@ -116,6 +116,36 @@ function Game:start_run(args, ...)
 	cons_t2.w = cons_t2.w - 1
 end
 
+SMODS.RunSelectPage{
+	key = "residents",
+	page = 2,
+	automatic_preview = true,
+	generate_pool = function(self)
+		local pool = {}
+		for i, v in ipairs(G.P_CENTER_POOLS.mall_Resident) do
+			if not v.no_run_select then pool[#pool+1] = v end
+		end
+		return pool
+	end,
+	start_run = function(self, choice)
+		G.E_MANAGER:add_event(Event({
+			trigger = 'after',
+			func = function()
+				local c = SMODS.add_card({key = choice, skip_materialize = true, area=G.mall_resident_area})
+				c:start_materialize()
+				return true
+			end
+		}))
+	end,
+	random_select = true,
+	type = "mall_Resident",
+	no_remove = true,
+	set_default = function(self, choice)
+		return choice or "res_mall_chloe"
+	end
+}
+
+--#region Collection Page
 function Mallatro.custom_collection_tabs.residents()
 	local tally = 0
 	for _, v in pairs(G.P_CENTER_POOLS.mall_Resident) do
@@ -130,8 +160,7 @@ function Mallatro.custom_collection_tabs.residents()
 	}
 end
 
-Mallatro.collection_set = "canon"
-
+Mallatro.collection_set = "all"
 function Mallatro.create_UIBox_your_collection_residents()
 
 	local pool = {}
@@ -354,36 +383,9 @@ function localize(args, misc_cat)
 	end
 	return localize_ref(args, misc_cat)
 end
+--#endregion
 
-SMODS.RunSelectPage{
-	key = "residents",
-	page = 2,
-	automatic_preview = true,
-	generate_pool = function(self)
-		local pool = {}
-		for i, v in ipairs(G.P_CENTER_POOLS.mall_Resident) do
-			if not v.no_run_select then pool[#pool+1] = v end
-		end
-		return pool
-	end,
-	start_run = function(self, choice)
-		G.E_MANAGER:add_event(Event({
-			trigger = 'after',
-			func = function()
-				local c = SMODS.add_card({key = choice, skip_materialize = true, area=G.mall_resident_area})
-				c:start_materialize()
-				return true
-			end
-		}))
-	end,
-	random_select = true,
-	type = "mall_Resident",
-	no_remove = true,
-	set_default = function(self, choice)
-		return choice or "res_mall_chloe"
-	end
-}
-
+--#region Active abilities
 SMODS.Shader{
 	key = "mall_active",
 	path = "active.fs",
@@ -555,3 +557,4 @@ function G.FUNCS.mall_can_use_active(e)
 		e.config.button = nil
 	end
 end
+--#endregion
